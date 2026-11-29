@@ -1263,20 +1263,36 @@ async function startServer(options = {}) {
 
   const port = Number.isFinite(Number(options.port)) ? Number(options.port) : Number(process.env.GRR_PORT || process.env.PORT) || 7317;
   await new Promise((resolve, reject) => {
-    const onError = (error) => {
-      server.removeListener('listening', onListening);
-      if (error.code === 'EADDRINUSE') {
-        error.message = `端口 ${port} 已被占用。请关闭已经运行的“环球报阁”，或设置环境变量 GRR_PORT 使用其他端口。`;
-      }
-      reject(error);
+    const lastPort = port + 20;
+    const attempt = (candidate) => {
+      const onError = async (error) => {
+        server.removeListener('listening', onListening);
+        if (error.code === 'EADDRINUSE') {
+          if (await isOurAppRunning(candidate)) {
+            const busy = new Error(`端口 ${candidate} 上已有“环球报阁”在运行：http://127.0.0.1:${candidate}`);
+            busy.code = 'ALREADY_RUNNING';
+            busy.existingUrl = `http://127.0.0.1:${candidate}`;
+            reject(busy);
+            return;
+          }
+          if (candidate < lastPort) {
+            console.log(`端口 ${candidate} 被占用，自动尝试 ${candidate + 1} …`);
+            attempt(candidate + 1);
+            return;
+          }
+          error.message = `端口 ${port}-${lastPort} 均被占用。请关闭已运行的程序，或设置环境变量 GRR_PORT 使用其他端口。`;
+        }
+        reject(error);
+      };
+      const onListening = () => {
+        server.removeListener('error', onError);
+        resolve();
+      };
+      server.once('error', onError);
+      server.once('listening', onListening);
+      server.listen(candidate, '127.0.0.1');
     };
-    const onListening = () => {
-      server.removeListener('error', onError);
-      resolve();
-    };
-    server.once('error', onError);
-    server.once('listening', onListening);
-    server.listen(port, '127.0.0.1');
+    attempt(port);
   });
 
   const actualPort = server.address().port;
@@ -1396,6 +1412,12 @@ async function cliMain() {
       exitOnShutdown: true,
     });
   } catch (error) {
+    if (error.code === 'ALREADY_RUNNING') {
+      const url = error.existingUrl || `http://127.0.0.1:${port}`;
+      if (!noOpen) openBrowser(url);
+      console.log(`环球报阁已经在运行：${url}`);
+      return;
+    }
     console.error(`启动失败：${error.message}`);
     process.exitCode = 1;
     return;

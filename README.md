@@ -373,7 +373,7 @@ Copyright in every article, image and video remains with the original publisher 
 | Symptom | Fix |
 | --- | --- |
 | Browser does not open | Visit `http://127.0.0.1:7317` manually. On headless systems start with `--no-open`. |
-| “Port 7317 is already in use” | Close the other copy or set `GRR_PORT=7318` (Windows: `set GRR_PORT=7318`). |
+| “Port 7317 is already in use” | If the existing copy is this app, the launcher opens it instead. If another program owns the port, the server moves to the next free port (up to 7337) and prints the address; use that URL. Set `GRR_PORT` to pin a different starting port. |
 | A feed shows an error | Open 订阅源 → find the source → 同步. Transient timeouts usually clear on retry. |
 | Translation stops partway | Check the provider quota and the proxy. Use 重新翻译; cached paragraphs are reused. |
 | OCR button does nothing | On non-Windows systems, configure a vision model. On Windows, confirm the OCR language pack is installed. |

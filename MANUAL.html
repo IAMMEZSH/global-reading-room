@@ -275,7 +275,7 @@ footer.end{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;ma
         <li>To see logs or errors, use <strong>Start Global Reading Room (console).cmd</strong> instead. Keep that window open while the app runs.</li>
       </ol>
       <div class="note"><b>Where is my data?</b> In <code>data\</code> inside the application folder. Move the whole folder to move the app; copy the whole folder to back it up. No registry entries, services or scheduled tasks are created.</div>
-      <div class="warn"><b>Port already in use?</b> If another copy is running, the launcher detects it and opens the existing instance. To run a second instance, open a console and use <code>set GRR_PORT=7318</code> before starting, then open <code>http://127.0.0.1:7318</code>.</div>
+      <div class="warn"><b>Port already in use?</b> If another copy is running, the launcher detects it and opens the existing instance. If another program owns 7317, the server moves to the next free port (up to 7337) and prints the address — just use the printed URL. To pin a different starting port, open a console and use <code>set GRR_PORT=7318</code> before starting.</div>
       <p class="small">The VBS launcher starts the bundled <code>runtime\node.exe</code>. If the runtime folder is missing, it falls back to a system <code>node</code> on <code>PATH</code>.</p>
     </div>
   </div>
@@ -806,7 +806,7 @@ curl -X POST http://127.0.0.1:7317/api/captions \
     <thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
     <tbody>
       <tr><td>Browser does not open</td><td>No default browser, headless session, or blocked launcher</td><td>Open <code>http://127.0.0.1:7317</code> manually; run with <code>--no-open</code> on headless systems.</td></tr>
-      <tr><td>“端口 7317 已被占用”</td><td>Another copy is already running</td><td>Use the existing window or set <code>GRR_PORT=7318</code> before starting.</td></tr>
+      <tr><td>“端口 7317 已被占用”</td><td>Another copy is already running</td><td>The launcher opens the existing copy; if another program owns the port the server moves up to 7337 and prints the address. Set <code>GRR_PORT</code> to pin another starting port.</td></tr>
       <tr><td>Blank white page</td><td>Stale JS/CSS or the server stopped</td><td>Hard-refresh (<kbd>Ctrl</kbd>+<kbd>F5</kbd>), check the console window, restart the app.</td></tr>
       <tr><td>Feed always times out</td><td>Publisher slow or blocked from your network</td><td>Retry; set the proxy; in Termux keep the wakelock; disable the feed if it is dead.</td></tr>
       <tr><td>Article shows only a summary</td><td>The feed is summary-only</td><td>Click <strong>抓取全文</strong>; if extraction fails, the publisher blocks anonymous readers.</td></tr>
